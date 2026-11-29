@@ -6,7 +6,9 @@ require 'openssl'
 require 'set'
 
 class BlueskyPlatform
-  API_BASE = 'https://bsky.social/xrpc'
+  def api_base
+    ENV.fetch('BLUESKY_API_BASE', 'https://bsky.social/xrpc')
+  end
 
   def initialize
     @access_token = nil
@@ -34,7 +36,7 @@ class BlueskyPlatform
       puts
     end
 
-    uri = URI("#{API_BASE}/com.atproto.server.createSession")
+    uri = URI("#{api_base}/com.atproto.server.createSession")
     http = create_http(uri)
 
     request = Net::HTTP::Post.new(uri)
@@ -64,7 +66,7 @@ class BlueskyPlatform
     puts "🔍 Scanning for posts older than #{cutoff_date}..."
 
     loop do
-      uri = URI("#{API_BASE}/com.atproto.repo.listRecords")
+      uri = URI("#{api_base}/com.atproto.repo.listRecords")
       params = {
         repo: @did,
         collection: 'app.bsky.feed.post',
@@ -119,7 +121,7 @@ class BlueskyPlatform
     puts "🔍 Scanning for replies older than #{cutoff_date}..."
 
     loop do
-      uri = URI("#{API_BASE}/com.atproto.repo.listRecords")
+      uri = URI("#{api_base}/com.atproto.repo.listRecords")
       params = {
         repo: @did,
         collection: 'app.bsky.feed.post',
@@ -174,7 +176,7 @@ class BlueskyPlatform
     puts "🔍 Scanning for likes older than #{cutoff_date}..."
 
     loop do
-      uri = URI("#{API_BASE}/com.atproto.repo.listRecords")
+      uri = URI("#{api_base}/com.atproto.repo.listRecords")
       params = {
         repo: @did,
         collection: 'app.bsky.feed.like',
@@ -226,7 +228,7 @@ class BlueskyPlatform
     puts "🔍 Scanning for reposts older than #{cutoff_date}..."
 
     loop do
-      uri = URI("#{API_BASE}/com.atproto.repo.listRecords")
+      uri = URI("#{api_base}/com.atproto.repo.listRecords")
       params = {
         repo: @did,
         collection: 'app.bsky.feed.repost',
@@ -272,7 +274,7 @@ class BlueskyPlatform
   end
 
   def fetch_record_by_id(rkey, collection)
-    uri = URI("#{API_BASE}/com.atproto.repo.getRecord")
+    uri = URI("#{api_base}/com.atproto.repo.getRecord")
     params = {
       repo: @did,
       collection: collection,
@@ -375,7 +377,7 @@ class BlueskyPlatform
     cursor = nil
 
     loop do
-      uri = URI("#{API_BASE}/#{method}")
+      uri = URI("#{api_base}/#{method}")
       uri.query = URI.encode_www_form(params.merge(limit: 100, cursor: cursor).compact)
 
       request = Net::HTTP::Get.new(uri)
@@ -397,7 +399,7 @@ class BlueskyPlatform
   end
 
   def delete_record(collection, rkey)
-    uri = URI("#{API_BASE}/com.atproto.repo.deleteRecord")
+    uri = URI("#{api_base}/com.atproto.repo.deleteRecord")
     http = create_http(uri)
 
     request = Net::HTTP::Post.new(uri)
